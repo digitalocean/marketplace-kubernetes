@@ -21,7 +21,6 @@ spec:
         imagePullPolicy: Always
       restartPolicy: Never
       schedulerName: default-scheduler
-      serviceAccount: "k8s-triliovault"
       serviceAccountName: "k8s-triliovault"
       terminationGracePeriodSeconds: 30
 
