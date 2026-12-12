@@ -1,0 +1,22 @@
+# Keep the console private during first login.
+# kubectl -n nightingale port-forward service/nightingale 17000:80
+expose:
+  type: clusterIP
+externalURL: http://127.0.0.1:17000
+
+# Collectors are installed separately. Do not request cluster-wide access.
+categraf:
+  type: external
+
+# The chart supplies --ignore-db-dir=lost+found for a fresh volume.
+# MariaDB supports that option on both amd64 and arm64.
+database:
+  internal:
+    image:
+      repository: docker.io/library/mariadb
+      tag: "10.11"
+
+redis:
+  internal:
+    image:
+      tag: "7-alpine"
