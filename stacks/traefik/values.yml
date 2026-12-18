@@ -1,9 +1,12 @@
 # Traefik Helm Chart Configuration
 # https://github.com/traefik/traefik-helm-chart
 
+image:
+  tag: "v3.8.3"
+
 # Enable dashboard
-dashboard:
-  enabled: true
+api:
+  dashboard: true
 
 # Ingress configuration
 ingressRoute:
@@ -12,9 +15,10 @@ ingressRoute:
 
 # Service configuration
 service:
-  type: LoadBalancer
   annotations:
     service.beta.kubernetes.io/do-loadbalancer-type: "REGIONAL_NETWORK"
+  spec:
+    type: LoadBalancer
 
 # Deployment configuration
 deployment:
@@ -42,12 +46,15 @@ resources:
     cpu: 300m
     memory: 256Mi
 
-# Security settings
+# Container security settings
 securityContext:
   capabilities:
     drop:
       - ALL
   readOnlyRootFilesystem: true
+
+# Pod security settings
+podSecurityContext:
   runAsGroup: 65532
   runAsNonRoot: true
   runAsUser: 65532
