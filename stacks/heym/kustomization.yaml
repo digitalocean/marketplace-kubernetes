@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - heym.yaml
+patches:
+  # Chart 0.5.0 uses the liveness URL for readiness. Only readiness needs SQL.
+  - target:
+      kind: Deployment
+      name: heym
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/httpGet/path
+        value: /api/health?check=ready
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+        value: 5
+      # Network policy can take a moment to admit the new pod to PostgreSQL.
+      - op: add
+        path: /spec/template/spec/initContainers
+        value:
+          - name: wait-for-postgres
+            image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+            command: ["/bin/sh", "-ec"]
+            args:
+              - until pg_isready -q -h heym-postgres -d heym -U heym; do sleep 2; done
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests: {cpu: 10m, memory: 16Mi}
+              limits: {memory: 64Mi}
+  # The managed API may be reached over 443 as well as the chart's 6443.
+  - target:
+      kind: CiliumNetworkPolicy
+      name: heym-kube-apiserver
+    patch: |-
+      - op: add
+        path: /spec/egress/0/toPorts/0/ports/-
+        value: {port: "443", protocol: TCP}

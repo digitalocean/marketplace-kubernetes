@@ -1,0 +1,60 @@
+fullnameOverride: heym-postgres
+image:
+  repository: pgvector/pgvector
+  tag: pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+  imagePullPolicy: IfNotPresent
+auth:
+  username: postgres
+  database: heym
+  existingSecret: heym-postgres-admin
+# Use the pgvector image configuration, including its SCRAM host authentication.
+args: ["postgres"]
+config:
+  mountConfigMap: false
+extraEnvVars:
+  - name: HEYM_DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: heym-runtime
+        key: POSTGRES_PASSWORD
+initdb:
+  scripts:
+    01-heym.sql: |
+      \getenv dbpass HEYM_DB_PASSWORD
+      CREATE ROLE heym LOGIN PASSWORD :'dbpass';
+      GRANT CREATE ON SCHEMA public TO heym;
+      CREATE EXTENSION IF NOT EXISTS vector;
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  readOnlyRootFilesystem: true
+serviceAccount:
+  automountServiceAccountToken: false
+persistence:
+  size: 10Gi
+startupProbe:
+  initialDelaySeconds: 5
+  periodSeconds: 5
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 1Gi}
+extraObjects:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: heym-postgres
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: heym-postgres
+      policyTypes: [Ingress, Egress]
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: heym
+                  app.kubernetes.io/name: heym
+          ports:
+            - {protocol: TCP, port: 5432}
+      egress: []
