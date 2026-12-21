@@ -1,0 +1,33 @@
+# Alexey Masolov's community chart, https://github.com/amasolov/heym-helm
+image:
+  # The entry points resolve this tag and set image.digest for Helm.
+  tag: latest
+secrets:
+  existingSecret: heym-runtime
+  generate: false
+env:
+  POSTGRES_HOST: heym-postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: heym
+  POSTGRES_USER: heym
+  ALLOW_REGISTER: "false"
+url: http://localhost:4017
+service:
+  type: ClusterIP
+sandbox:
+  enabled: true
+  networkPolicy:
+    create: true
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - podSelector:
+        matchLabels:
+          heym.run/access: backend
+  extraEgress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: heym-postgres
+      ports:
+        - {protocol: TCP, port: 5432}
