@@ -2,15 +2,18 @@
 
 [Heym Core](https://heym.run) is a free, self-hosted runtime for AI agents.
 Connect models and tools, add human approval steps, and inspect individual runs.
-Heym Core is [source-available under MIT with the Commons Clause](https://github.com/heymrun/heym/blob/v0.0.188/COMMONS-CLAUSE.md).
+Heym Core is [source-available under MIT with the Commons Clause](https://github.com/heymrun/heym/blob/main/COMMONS-CLAUSE.md).
 
-This stack installs one Heym Core 0.0.188 instance with Alexey Masolov's
+This stack installs one Heym Core instance with Alexey Masolov's
 [community Helm chart](https://github.com/amasolov/heym-helm) 0.5.0. It also
 installs PostgreSQL 16 with pgvector using the
 [CloudPirates PostgreSQL chart](https://github.com/CloudPirates-io/helm-charts/tree/main/charts/postgres) 0.24.1.
-Both images are pinned by digest. The chart metadata can show different
-application versions. Check the image references or the running services for
-the installed versions.
+
+Each installation or explicit upgrade resolves `ghcr.io/heymrun/heym:latest`
+to a digest and passes it to Helm. A new digest triggers a rollout. Pod
+restarts keep the selected image until the next install or upgrade.
+PostgreSQL and both Helm chart versions remain fixed. Check the running
+service for the installed Heym version, as the chart metadata can differ.
 
 ## Before installing
 
@@ -25,7 +28,7 @@ can create pods in that namespace, so keep unrelated workloads and secrets
 out of it. Sandboxes run as separate pods without a service account token
 or Docker socket. Verify network isolation and a per-pod PID limit on your
 nodes before allowing untrusted workloads. See the
-[upstream Kubernetes guide](https://github.com/heymrun/heym/tree/v0.0.188/deploy/kubernetes).
+[upstream Kubernetes guide](https://github.com/heymrun/heym/tree/main/deploy/kubernetes).
 
 ## Create the first administrator
 
@@ -55,7 +58,7 @@ for your controller. Keep PostgreSQL private.
 
 ## Lifecycle
 
-From a local checkout, use Helm 3.16+, kubectl with Kustomize, and OpenSSL.
+From a local checkout, use Helm 3.16+, kubectl with Kustomize, curl and OpenSSL.
 Run the scripts from the repository root with the intended cluster selected.
 
 ```sh

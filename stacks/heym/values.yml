@@ -1,7 +1,7 @@
 # Alexey Masolov's community chart, https://github.com/amasolov/heym-helm
 image:
-  tag: "0.0.188"
-  digest: sha256:ee1ab600ac02e87497d7cb5d83131b4403ebd4bf37695d51dc9aad9b0b485987
+  # The entry points resolve this tag and set image.digest for Helm.
+  tag: latest
 secrets:
   existingSecret: heym-runtime
   generate: false
