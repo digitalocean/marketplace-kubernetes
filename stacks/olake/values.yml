@@ -1,0 +1,30 @@
+# olake/olake
+## Chart ref: https://github.com/datazip-inc/olake-helm/tree/master/helm/olake
+## Docs: https://olake.io/docs/install/kubernetes/
+
+## After deploy, open OLake UI with:
+##
+##   kubectl port-forward -n olake svc/olake-ui 8000:8000
+##
+## then go to http://localhost:8000 and log in with admin / password.
+## To set your own admin user before the first install, see
+## https://olake.io/docs/install/kubernetes/#initial-user-setup
+
+## Install OLake Go only, without the Maintenance module (Fusion):
+## https://olake.io/docs/install/kubernetes-olake-go-only/
+fusion:
+  enabled: false
+
+## Keep job configs and logs in the built-in MinIO. NFS mode is deprecated.
+## The built-in MinIO is meant for development. For production, use external S3:
+## https://olake.io/docs/install/kubernetes/#s3-log-file-storage-configuration
+global:
+  logFileStorageMode: "s3"
+
+## Pin the OLake images. The chart default is the "latest" tag.
+olakeUI:
+  image:
+    tag: v0.10.2
+olakeWorker:
+  image:
+    tag: v0.5.3
